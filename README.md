@@ -122,9 +122,9 @@ See `requirements.txt` — core stack is `streamlit`, `langchain` (+ per-provide
 
 ## 🖼️ Screenshots
 
-> Add your own screenshots here after running the app locally, e.g.:
-> `![Generate tab](screenshots/generate.png)`
-
+![alt text](image.png)
+![alt text](image-1.png)
+![alt text](image-2.png)
 ---
 
 ## 📄 License
