@@ -56,22 +56,31 @@ class ContentGenerator:
     # ------------------------------------------------------------------
     def _extract_json(self, text: str) -> dict:
         """Best-effort extraction of a JSON object from raw model output,
-        tolerant of stray markdown fences or leading/trailing commentary."""
-        cleaned = text.strip()
-        cleaned = re.sub(r"^```json\s*|^```\s*|```$", "", cleaned, flags=re.MULTILINE).strip()
+        tolerant of stray markdown fences, <think> reasoning blocks (common
+        on newer reasoning models like gpt-oss), or leading/trailing commentary."""
+        cleaned = (text or "").strip()
+
+        # Strip <think>...</think> / <reasoning>...</reasoning> blocks some
+        # reasoning models prepend before the actual answer.
+        cleaned = re.sub(r"<think>.*?</think>", "", cleaned, flags=re.DOTALL | re.IGNORECASE).strip()
+        cleaned = re.sub(r"<reasoning>.*?</reasoning>", "", cleaned, flags=re.DOTALL | re.IGNORECASE).strip()
+
+        # Strip markdown code fences (```json ... ``` or ``` ... ```)
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.MULTILINE).strip()
 
         try:
             return json.loads(cleaned)
         except json.JSONDecodeError:
             pass
 
-        # Fallback: grab the first {...} block
-        match = re.search(r"\{.*\}", cleaned, re.DOTALL)
-        if match:
+        # Fallback: grab the LAST {...} block (reasoning models often print
+        # partial JSON-looking scratch text before the real answer)
+        matches = re.findall(r"\{.*\}", cleaned, re.DOTALL)
+        for candidate in reversed(matches):
             try:
-                return json.loads(match.group(0))
+                return json.loads(candidate)
             except json.JSONDecodeError:
-                pass
+                continue
 
         # Last resort: treat the whole thing as the body
         return {"title": "", "body": cleaned, "hashtags": [], "cta": "", "word_count": len(cleaned.split())}
@@ -137,6 +146,20 @@ class ContentGenerator:
 
         if not content.word_count:
             content.word_count = len(content.body.split())
+
+        if not content.body.strip():
+            return ContentGenerationResponse(
+                success=False,
+                error=(
+                    f"{model_name} returned an empty response. Try increasing Max Tokens "
+                    f"(current output was likely cut off), or try again — this can also "
+                    f"happen occasionally with reasoning models."
+                ),
+                prompt_used=prompt,
+                model=model_name,
+                raw_text=result.text,
+                generation_time=generation_time,
+            )
 
         # Local import to avoid a circular import at module load time
         from prompt_optimizer import PromptOptimizer

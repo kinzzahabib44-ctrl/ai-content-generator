@@ -1,18 +1,9 @@
+# prompt_templates.py - Complete Fixed Version (No Circular Import)
 """
 prompt_templates.py
 --------------------
 Pre-built, professional prompt-engineering templates for every content
 type supported by the AI Content Generator.
-
-Each template demonstrates:
-  1. Role-based prompting      -> "You are a Senior ..."
-  2. Explicit constraints       -> word limits, tone, structure
-  3. Few-shot examples          -> one worked example embedded
-  4. Chain-of-thought reasoning -> numbered internal reasoning steps
-  5. Structured output          -> the model is told to return JSON
-
-Templates are plain Python format-strings (using `.format(**kwargs)`),
-which keeps them dependency-free and easy to inspect/print in the UI.
 """
 
 from __future__ import annotations
@@ -44,7 +35,7 @@ CONTENT_TYPE_CONFIGS: Dict[str, ContentTypeConfig] = {
 
 
 # ---------------------------------------------------------------------------
-# Base system prompt shared across all content types (role injected per-type)
+# Base system prompt
 # ---------------------------------------------------------------------------
 _SYSTEM_PREFIX = (
     "You are a {role} with over 10 years of experience crafting high-converting "
@@ -53,100 +44,145 @@ _SYSTEM_PREFIX = (
 )
 
 # ---------------------------------------------------------------------------
-# Few-shot examples (one compact worked example per content type)
+# Few-shot examples with proper formatting
 # ---------------------------------------------------------------------------
 _FEW_SHOT_EXAMPLES = {
     "Blog Post": (
-        "EXAMPLE\nInput: EcoBrew, sustainable coffee brand, audience: eco-conscious millennials, "
-        "goal: drive newsletter signups\n"
-        "Output (trimmed): H1: 'Why Your Morning Coffee Habit Could Save the Planet' -> "
-        "3 H2 sections (The Problem, The Solution, EcoBrew's Approach) -> CTA to join the newsletter."
+        "EXAMPLE OUTPUT FORMAT:\n"
+        "# Main Headline (H1 - Catchy and SEO-friendly)\n\n"
+        "## Introduction (H2 - Hook the reader)\n"
+        "Compelling opening paragraph that addresses the reader's pain point...\n\n"
+        "## Section 1: The Problem (H2 - Identify the challenge)\n"
+        "Detailed explanation of the problem with supporting points...\n\n"
+        "## Section 2: The Solution (H2 - Present your solution)\n"
+        "- Benefit 1: Clear explanation\n"
+        "- Benefit 2: Clear explanation\n"
+        "- Benefit 3: Clear explanation\n\n"
+        "## Section 3: Why Choose Us (H2 - Differentiate)\n"
+        "Key differentiators and unique value proposition...\n\n"
+        "## Conclusion (H2 - Call to action)\n"
+        "Summary and clear next step for the reader."
     ),
     "Instagram Caption": (
-        "EXAMPLE\nInput: GlowSkin, skincare brand, audience: Gen Z, goal: drive product page visits\n"
-        "Output: 'Your skin called. It wants this. ✨ Meet the serum that's about to become your "
-        "3am scroll obsession. 🧴💧 #SkincareRoutine #GlowUp #CleanBeauty' -> link in bio CTA."
+        "EXAMPLE OUTPUT FORMAT:\n"
+        "🚀 Hook: Attention-grabbing first line\n\n"
+        "Body paragraph with value and engagement...\n\n"
+        "👉 Call to action\n\n"
+        "Hashtags: #hashtag1 #hashtag2 #hashtag3"
     ),
     "Facebook Ad": (
-        "EXAMPLE\nInput: FitTrack, fitness app, audience: busy professionals, goal: app downloads\n"
-        "Output: Headline: 'Your Gym, In Your Pocket' | Primary text: 3-line value prop | "
-        "CTA button: 'Download Now'."
+        "EXAMPLE OUTPUT FORMAT:\n"
+        "Headline: Short, punchy headline (under 40 chars)\n\n"
+        "Primary Text:\n"
+        "- Pain point identification\n"
+        "- Solution introduction\n"
+        "- Key benefit statement\n\n"
+        "CTA: Clear action button text"
     ),
     "LinkedIn Post": (
-        "EXAMPLE\nInput: DataForge, B2B SaaS, audience: CTOs, goal: book demos\n"
-        "Output: Opens with 'Most engineering teams waste 30% of sprint time on X.' -> insight -> "
-        "'What's your team doing about it?' discussion prompt."
+        "EXAMPLE OUTPUT FORMAT:\n"
+        "💡 Bold Statement or Question\n\n"
+        "Professional insight with data or experience...\n\n"
+        "Key takeaway for industry professionals...\n\n"
+        "💬 Discussion question to encourage engagement"
     ),
     "Product Description": (
-        "EXAMPLE\nInput: TrailPro Boots, outdoor gear, audience: hikers, goal: increase conversions\n"
-        "Output: 'Built for the trail, not the sidewalk.' -> 3 feature/benefit bullets -> spec table."
+        "EXAMPLE OUTPUT FORMAT:\n"
+        "Product Name: [Product Name]\n\n"
+        "✨ The Hook: Benefit-driven opening\n\n"
+        "Key Features:\n"
+        "• Feature 1: Benefit explanation\n"
+        "• Feature 2: Benefit explanation\n"
+        "• Feature 3: Benefit explanation\n\n"
+        "Technical Specifications:\n"
+        "- Spec 1: Value\n"
+        "- Spec 2: Value\n\n"
+        "🛒 Call to Action"
     ),
     "Email Newsletter": (
-        "EXAMPLE\nInput: BrewCraft, coffee subscription, audience: existing subscribers, goal: upsell\n"
-        "Output: Subject: 'Your next bag just got an upgrade ☕' -> warm opener -> upsell offer -> signature."
+        "EXAMPLE OUTPUT FORMAT:\n"
+        "Subject: Catchy subject line\n\n"
+        "Hi [Name],\n\n"
+        "Warm opening paragraph...\n\n"
+        "Main value/content section...\n\n"
+        "Call to action...\n\n"
+        "Best regards,\n"
+        "[Your Name/Company]"
     ),
     "YouTube Script": (
-        "EXAMPLE\nInput: CodeCamp, online course, audience: aspiring developers, goal: course signups\n"
-        "Output: Hook (0:00-0:15): 'I went from zero to hired in 6 months. Here's exactly how.' -> "
-        "3 main sections with timestamps -> outro CTA to enroll."
+        "EXAMPLE OUTPUT FORMAT:\n"
+        "🎬 HOOK (0:00-0:15)\n"
+        "Opening hook to grab attention...\n\n"
+        "📝 MAIN CONTENT\n"
+        "0:15-1:00 - Section 1: Introduction\n"
+        "Script content...\n\n"
+        "1:00-2:30 - Section 2: Main point\n"
+        "Script content...\n\n"
+        "🎯 OUTRO (End)\n"
+        "Call to action and subscribe prompt"
     ),
     "Tweet": (
-        "EXAMPLE\nInput: LaunchPad, startup tool, audience: founders, goal: waitlist signups\n"
-        "Output: 'Building a startup shouldn't feel like assembling IKEA furniture without the manual. "
-        "We fixed that. Join the waitlist 👇 #buildinpublic #startups'"
+        "EXAMPLE OUTPUT FORMAT:\n"
+        "Punchy, engaging hook (under 280 chars)\n\n"
+        "Hashtags: #hashtag1 #hashtag2"
     ),
 }
 
 # ---------------------------------------------------------------------------
-# Chain-of-thought reasoning steps (content-type specific)
+# Chain-of-thought reasoning steps
 # ---------------------------------------------------------------------------
 _COT_STEPS = {
     "Blog Post": [
-        "Identify the primary search intent and target keyword for {target_audience}.",
-        "Draft an H1 that includes the core keyword and a benefit.",
-        "Outline 3-5 H2 sections that logically build toward the goal: {goal}.",
-        "Write a conclusion that reinforces the value prop and inserts the CTA.",
+        "Identify the primary search intent for {target_audience}.",
+        "Create a compelling H1 headline with SEO keywords.",
+        "Structure with clear H2 subheadings that build logical flow.",
+        "Write introduction that hooks the reader immediately.",
+        "Develop body paragraphs with clear benefits and value.",
+        "Add bullet points or numbered lists for scannability.",
+        "Write conclusion with strong call to action for {goal}.",
     ],
     "Instagram Caption": [
-        "Choose a hook for the first line that stops the scroll for {target_audience}.",
-        "Write 2-3 lines of value/story in a {tone} tone.",
-        "Select hashtags relevant to the {industry} niche.",
-        "End with a CTA aligned to {goal}.",
+        "Create a scroll-stopping first line hook.",
+        "Write engaging body text in a {tone} tone.",
+        "Add relevant emojis for visual appeal.",
+        "Include clear call to action for {goal}.",
+        "Add relevant hashtags for discovery.",
     ],
     "Facebook Ad": [
-        "Identify the single strongest pain point for {target_audience}.",
-        "Write a headline under 40 characters that names the outcome.",
-        "Write primary text that agitates the pain point and presents the solution.",
-        "Close with a direct CTA aligned to {goal}.",
+        "Identify the strongest pain point for {target_audience}.",
+        "Write compelling headline under 40 characters.",
+        "Create primary text that agitates problem and presents solution.",
+        "Add clear, action-oriented CTA for {goal}.",
     ],
     "LinkedIn Post": [
-        "Open with a contrarian or bold statement relevant to {target_audience}.",
-        "Share one concrete insight, data point, or lesson.",
-        "Tie the insight back to the {industry} industry.",
-        "End with a question that invites comments, supporting {goal}.",
+        "Open with contrarian or bold statement.",
+        "Share specific insight or data point.",
+        "Connect insight to {industry} industry context.",
+        "End with discussion question for engagement.",
     ],
     "Product Description": [
-        "List the top 3 features that matter most to {target_audience}.",
-        "Translate each feature into a tangible benefit.",
-        "Add technical specifications where relevant.",
-        "Close with a CTA driving {goal}.",
+        "Start with benefit-driven hook.",
+        "List top 3 features with clear benefits.",
+        "Add technical specifications.",
+        "End with strong CTA for {goal}.",
     ],
     "Email Newsletter": [
-        "Write a subject line under 60 characters with curiosity or benefit.",
-        "Open with a warm, personal greeting in a {tone} tone.",
-        "Deliver the core value/offer relevant to {goal}.",
-        "Close with a signature block and clear CTA.",
+        "Write curiosity-driven subject line.",
+        "Open with warm, personalized greeting.",
+        "Deliver core value proposition.",
+        "Include clear CTA for {goal}.",
+        "Add professional signature.",
     ],
     "YouTube Script": [
-        "Write a 15-second hook that promises a specific outcome.",
-        "Outline the main content in 2-4 timestamped sections.",
-        "Weave in one story or example relevant to {industry}.",
-        "Write an outro that drives {goal} and asks for subscribe/like.",
+        "Write attention-grabbing hook (first 15s).",
+        "Structure main content with timestamps.",
+        "Include one relatable story or example.",
+        "Write outro with subscribe CTA for {goal}.",
     ],
     "Tweet": [
-        "Identify the single sharpest insight or hook for {target_audience}.",
-        "Compress it into under 280 characters.",
-        "Add 1-3 trending, relevant hashtags.",
+        "Identify sharp insight or hook.",
+        "Compress into under 280 characters.",
+        "Add 1-3 relevant hashtags.",
     ],
 }
 
@@ -165,9 +201,7 @@ def build_prompt(
     include_emojis: bool,
 ) -> str:
     """
-    Construct the final prompt sent to the LLM, combining:
-    role-based system framing + constraints + few-shot example + CoT steps
-    + a structured JSON output instruction.
+    Construct the final prompt sent to the LLM with proper formatting instructions.
     """
     config = CONTENT_TYPE_CONFIGS.get(content_type)
     if config is None:
@@ -203,20 +237,45 @@ CONSTRAINTS
 - Include emojis: {"Yes" if include_emojis else "No"}
 - Language: write entirely in {language}
 
+FORMATTING REQUIREMENTS (VERY IMPORTANT):
+1. Use proper markdown formatting:
+   - Use # for main headlines (H1)
+   - Use ## for section headings (H2)
+   - Use ### for sub-sections (H3)
+   - Use bullet points (* or -) for lists
+   - Use numbered lists (1., 2., 3.) for steps
+   - Use **bold** for emphasis
+   - Use *italic* for subtle emphasis
+
+2. Structure your content clearly:
+   - Start with a compelling headline (#)
+   - Use sections with clear headings (##)
+   - Break up text with bullet points for readability
+   - End with a strong conclusion and call to action
+
+3. Make it scannable:
+   - Use short paragraphs (2-3 sentences max)
+   - Use bullet points for key benefits
+   - Use numbered lists for steps/processes
+
 {few_shot}
 
-CHAIN OF THOUGHT (internal reasoning before writing — do not output these steps)
+CHAIN OF THOUGHT (internal reasoning)
 {cot_text}
 
 OUTPUT FORMAT
 Return ONLY valid JSON (no markdown fences, no commentary) with this exact schema:
 {{
-  "title": "<a short title/headline for the content>",
-  "body": "<the full generated content>",
+  "title": "<the main headline/title for your content>",
+  "body": "<the FULL content with proper markdown formatting including #, ##, bullet points, etc.>",
   "hashtags": ["<hashtag1>", "<hashtag2>"],
-  "cta": "<the call to action text, or empty string if not applicable>",
+  "cta": "<the call to action text>",
   "word_count": <integer word count of body>
 }}
+
+IMPORTANT: Your body MUST use proper markdown formatting with #, ##, bullet points, and numbered lists for scannability. Make it look professional and well-structured.
+
+Your entire response must start with {{ and end with }} — nothing before or after.
 """
     return prompt.strip()
 
