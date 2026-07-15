@@ -121,16 +121,9 @@ See `requirements.txt` — core stack is `streamlit`, `langchain` (+ per-provide
 ---
 
 ## 🖼️ Screenshots
-
-<<<<<<< HEAD
 ![alt text](<Opera Snapshot_2026-07-15_224706_localhost.png>)
 ![alt text](<Opera Snapshot_2026-07-15_224718_localhost.png>)
 =======
-<img width="1839" height="881" alt="image" src="https://github.com/user-attachments/assets/1a2806f8-48f4-446c-85d3-82a5f6714605" />
-<img width="1839" height="881" alt="image" src="https://github.com/user-attachments/assets/8ddf9bd7-96e4-4d49-ab50-014c85c5c452" />
-<img width="1839" height="881" alt="image" src="https://github.com/user-attachments/assets/8ef085e3-3487-47ee-b314-dd2150c1b8d7" />
-
->>>>>>> 146ee0cc7a3521ab2ab77e5fb5b88ce5e540a1cc
 ---
 
 ## 📄 License
